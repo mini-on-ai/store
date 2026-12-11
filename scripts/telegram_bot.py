@@ -21,6 +21,7 @@ Commands:
 """
 
 import json
+import re
 import os
 import subprocess
 import sys
@@ -1440,6 +1441,11 @@ def handle_command(text: str) -> str:
         return lancer_usine("nouvelle", text.split(None, 1)[1] if " " in text else "") or None
     if lower in ("/idees", "/idées"):
         return lancer_usine("liste") or None
+    if lower.startswith("/preciser ") or lower.startswith("/préciser "):
+        morceaux = text.split(None, 2)
+        if len(morceaux) == 3 and morceaux[1].isdigit():
+            return lancer_usine("preciser", morceaux[1], morceaux[2]) or None
+        return "Usage : /preciser 3 ta réponse ou ta correction"
 
     # Free-text intercept for holiday planner
     if not text.startswith("/"):
@@ -1904,6 +1910,10 @@ def main():
                     _, action, numero = (cq_data.split(":") + ["", ""])[:3]
                     if action in ("construire", "garder", "jeter", "fiche") and numero.isdigit():
                         lancer_usine(action, numero)
+                    elif action == "repondre" and numero.isdigit():
+                        # Telegram opens the reply field; the answer comes back as a reply to this message (below).
+                        send(f"🏭 Idée {numero} — ta réponse ou ta correction :", cq_chat_id,
+                             {"force_reply": True, "input_field_placeholder": "Ta réponse pour l’idée " + numero})
                 elif cq_data.startswith("approval:"):
                     decision = "approved" if cq_data == "approval:go" else "rejected"
                     log("bot", f"Approval decision: {decision}")
@@ -2063,6 +2073,13 @@ def main():
                 continue
 
             if not text:
+                continue
+
+            # A reply to one of the factory's messages (« 🏭 Idée N … »): an answer or a correction for idea N.
+            cible = re.match(r"🏭 Idée (\d+)", (message.get("reply_to_message") or {}).get("text", ""))
+            if cible and not text.startswith("/"):
+                log("bot", f"Usine: réponse pour l'idée {cible.group(1)}")
+                lancer_usine("preciser", cible.group(1), text)
                 continue
 
             log("bot", f"Command: {text}")
