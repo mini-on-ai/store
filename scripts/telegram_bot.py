@@ -16,6 +16,8 @@ Commands:
   /products — all published products with links
   /tweet    — draft a tweet for the latest un-tweeted product
   /tweet list — show all products not yet tweeted
+  /idee     — La lettre de bébé: an idea for the software factory (usine.py builds a preview)
+  /idees    — the factory's ideas in progress
 """
 
 import json
@@ -1394,6 +1396,23 @@ def cmd_tweet(args: str) -> str:
     return None  # response already sent via send_tweet_draft
 
 
+# --- La lettre de bébé: the software factory (mini-on-parents/usine/usine.py) ------------------------------------
+# /idee <text> notes an idea and has a Claude agent write its plan; /idees lists the ideas in progress; the usine:*
+# buttons (Construire, Garder, Jeter) come back here. All the work happens in usine.py, in the background, one job at
+# a time; it answers on Telegram itself. Only the owner's chat gets here (checked by the caller).
+USINE = Path("/Users/minion/Dev/mini-on-parents/usine/usine.py")
+
+
+def lancer_usine(*args: str) -> str:
+    if not USINE.exists():
+        return "❌ Usine introuvable : " + str(USINE)
+    journal = open(USINE.parent / "etat" / "bot.log", "a") if (USINE.parent / "etat").exists() else subprocess.DEVNULL
+    subprocess.Popen([sys.executable, str(USINE), *args], cwd=str(USINE.parent.parent),
+                     stdout=journal, stderr=journal, start_new_session=True)
+    return ""
+# ------------------------------------------------------------------------------------------------------------------
+
+
 def handle_command(text: str) -> str:
     text = text.strip()
     lower = text.lower()
@@ -1416,6 +1435,11 @@ def handle_command(text: str) -> str:
             except Exception:
                 pass
     # ------------------------------------------------------------------------
+
+    if lower == "/idee" or lower.startswith("/idee ") or lower.startswith("/idée"):
+        return lancer_usine("nouvelle", text.split(None, 1)[1] if " " in text else "") or None
+    if lower in ("/idees", "/idées"):
+        return lancer_usine("liste") or None
 
     # Free-text intercept for holiday planner
     if not text.startswith("/"):
@@ -1872,6 +1896,14 @@ def main():
                         reply = f"❌ trading-routine callback error: {e}"
                     if reply:
                         send(reply, cq_chat_id)
+                elif cq_data.startswith("usine:"):
+                    try:
+                        api("answerCallbackQuery", {"callback_query_id": cq_id, "text": "C'est parti"})
+                    except Exception:
+                        pass
+                    _, action, numero = (cq_data.split(":") + ["", ""])[:3]
+                    if action in ("construire", "garder", "jeter", "fiche") and numero.isdigit():
+                        lancer_usine(action, numero)
                 elif cq_data.startswith("approval:"):
                     decision = "approved" if cq_data == "approval:go" else "rejected"
                     log("bot", f"Approval decision: {decision}")
