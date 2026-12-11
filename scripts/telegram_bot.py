@@ -461,7 +461,9 @@ def cmd_help(group: str = "") -> str:
             "  Boutons : 🔨 Construire · ✏️ Répondre · ✖️ Non\n\n"
             "<b>Répondre</b> — le bouton, ou une réponse au message de l'usine : l'agent réécrit la fiche avec ta réponse.\n"
             "  Après la construction, la même réponse demande une correction (🔧 Corriger) et refait l'aperçu.\n\n"
-            "<b>Aperçu</b> — https://idee-N.mini-on-ai-lettre.pages.dev, sans accès aux vraies données.\n"
+            "<b>Mots des parents</b> — un commentaire d'article, un avis ou une réponse au sondage avec un mot libre arrive avec 🏭 En faire une idée : "
+            "la fiche part de leurs mots, et rien ne se construit sans ton 🔨 Construire.\n\n"
+            "<b>Aperçu</b> — https://idee-N.mini-on-ai-lettre.pages.dev, sans accès aux vraies données, avec une capture format téléphone de la page à regarder.\n"
             "  ✅ Garder fusionne et pousse, puis 🚀 Mettre en ligne publie le site.\n\n"
             "<b>/idees</b> — les idées en cours, avec leurs boutons\n"
             "<b>/preciser N {texte}</b> — répondre à l'idée N sans passer par Telegram « Répondre »\n"
@@ -1338,6 +1340,24 @@ def lancer_usine(*args: str) -> str:
     subprocess.Popen([sys.executable, str(USINE), *args], cwd=str(USINE.parent.parent),
                      stdout=journal, stderr=journal, start_new_session=True)
     return ""
+
+
+MOT_PARENT = "Mot du parent : « "   # the last line of the lettre Worker's messages that carry a parent's own words
+
+
+def idee_de_parent(message: dict) -> tuple:
+    """(words, source) from a lettre message with the « En faire une idée » button. Only the parent's words and the kind
+    of message go to the factory: never the first line's names or address."""
+    texte = message.get("text") or ""
+    mot = next((l[len(MOT_PARENT):] for l in reversed(texte.splitlines()) if l.startswith(MOT_PARENT)), "")
+    mot = mot[:-2] if mot.endswith(" »") else mot
+    tete = texte.split("\n", 1)[0].replace("La lettre de bébé — ", "", 1)
+    article = re.match(r"💬 Article « ([a-z0-9-]+) »", tete)
+    source = (f"un commentaire sur l'article {article.group(1)}" if article
+              else "la réponse libre au sondage « Nos prochains projets »" if tete.startswith("🗳️")
+              else "le mot libre du questionnaire d'avis sur une lettre" if tete.startswith("📝")
+              else "un message de parent")
+    return mot.strip(), source
 # ------------------------------------------------------------------------------------------------------------------
 
 
@@ -1840,6 +1860,19 @@ def main():
                         lancer_usine(action, numero)
                     elif action == "enligne":
                         lancer_usine("enligne")
+                    elif action == "parent":
+                        # a parent's free words: the owner's tap makes them an idea (plan first, never a build)
+                        message = callback_query.get("message") or {}
+                        mot, source = idee_de_parent(message)
+                        if mot:
+                            lancer_usine("nouvelle-parent", source, mot)
+                            try:   # one idea per message: the button goes away
+                                api("editMessageReplyMarkup", {"chat_id": message["chat"]["id"], "message_id": message["message_id"],
+                                                               "reply_markup": {"inline_keyboard": []}})
+                            except Exception:
+                                pass
+                        else:
+                            send("🏭 Je ne retrouve pas le mot du parent dans ce message.", cq_chat_id)
                     elif action == "repondre" and numero.isdigit():
                         # Telegram opens the reply field; the answer comes back as a reply to this message (below).
                         send(f"🏭 Idée {numero} — ta réponse ou ta correction :", cq_chat_id,
