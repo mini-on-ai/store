@@ -462,9 +462,10 @@ def cmd_help(group: str = "") -> str:
             "<b>Répondre</b> — le bouton, ou une réponse au message de l'usine : l'agent réécrit la fiche avec ta réponse.\n"
             "  Après la construction, la même réponse demande une correction (🔧 Corriger) et refait l'aperçu.\n\n"
             "<b>Aperçu</b> — https://idee-N.mini-on-ai-lettre.pages.dev, sans accès aux vraies données.\n"
-            "  ✅ Garder fusionne et pousse ; la mise en ligne reste ta commande habituelle.\n\n"
+            "  ✅ Garder fusionne et pousse, puis 🚀 Mettre en ligne publie le site.\n\n"
             "<b>/idees</b> — les idées en cours, avec leurs boutons\n"
-            "<b>/preciser N {texte}</b> — répondre à l'idée N sans passer par Telegram « Répondre »"
+            "<b>/preciser N {texte}</b> — répondre à l'idée N sans passer par Telegram « Répondre »\n"
+            "<b>/enligne</b> — mettre le site en ligne ; refusé si le site a des modifications non enregistrées ou si main diffère de GitHub"
         )
 
     if group == "boutique":
@@ -497,7 +498,8 @@ def cmd_help(group: str = "") -> str:
         "🍼 <b>La lettre</b>\n"
         "  /idee {texte} — une idée pour l'usine (fiche, aperçu, garder)\n"
         "  /idees — les idées en cours\n"
-        "  /preciser N {texte} — répondre ou corriger l'idée N\n\n"
+        "  /preciser N {texte} — répondre ou corriger l'idée N\n"
+        "  /enligne — mettre le site en ligne (comme la commande wrangler)\n\n"
         + pea_block +
         "🏝️ <b>Vacances</b>\n"
         "  /holidays — préparer un voyage\n\n"
@@ -1366,6 +1368,8 @@ def handle_command(text: str) -> str:
         return lancer_usine("nouvelle", text.split(None, 1)[1] if " " in text else "") or None
     if lower in ("/idees", "/idées"):
         return lancer_usine("liste") or None
+    if lower == "/enligne":
+        return lancer_usine("enligne") or None
     if lower.startswith("/preciser ") or lower.startswith("/préciser "):
         morceaux = text.split(None, 2)
         if len(morceaux) == 3 and morceaux[1].isdigit():
@@ -1767,6 +1771,7 @@ def main():
             {"command": "idee",          "description": "Lettre : une idée pour l'usine"},
             {"command": "idees",         "description": "Lettre : les idées en cours"},
             {"command": "preciser",      "description": "Lettre : répondre ou corriger l'idée N"},
+            {"command": "enligne",       "description": "Lettre : mettre le site en ligne"},
             {"command": "holidays",      "description": "Vacances : préparer un voyage"},
             {"command": "vault_reindex", "description": "Vault : classer l'inbox maintenant"},
             {"command": "status",        "description": "Boutique : état"},
@@ -1833,6 +1838,8 @@ def main():
                     _, action, numero = (cq_data.split(":") + ["", ""])[:3]
                     if action in ("construire", "garder", "jeter", "fiche") and numero.isdigit():
                         lancer_usine(action, numero)
+                    elif action == "enligne":
+                        lancer_usine("enligne")
                     elif action == "repondre" and numero.isdigit():
                         # Telegram opens the reply field; the answer comes back as a reply to this message (below).
                         send(f"🏭 Idée {numero} — ta réponse ou ta correction :", cq_chat_id,
