@@ -454,75 +454,26 @@ def cmd_help(group: str = "") -> str:
             "Log: <code>~/.claude/vault-setup/reindex-last-run.log</code>"
         )
 
-    if group == "factory":
+    if group in ("lettre", "usine"):
         return (
-            "🏭 <b>Factory — full detail</b>\n\n"
-            "<b>/run [seed] [category]</b>\n"
-            "  Generate a new product.\n"
-            "  <code>/run</code> — pick best idea from backlog\n"
-            "  <code>/run marketing</code> — seed the idea search\n"
-            "  <code>/run checklist</code> — force a specific category\n"
-            "  <code>/run freelancing checklist</code> — seed + category\n"
-            "  <code>/run all</code> — 4 runs (marketing, freelancing, writing, coding)\n"
-            "  Categories: prompt-packs · checklist · swipe-file · mini-guide · n8n-template\n\n"
-            "<b>/go · /skip</b> — approve or reject the pending idea\n"
-            "<b>/pause · /resume</b> — start/stop the daemon\n"
-            "<b>/status</b> — last run, product count, API costs\n"
-            "<b>/stats [days]</b> — Gumroad revenue, sales, top products, referrers\n"
-            "<b>/products</b> — all published products with links\n"
-            "<b>/ideas</b> — top 5 scored ideas in the backlog"
+            "🍼 <b>La lettre — l'usine logicielle</b>\n\n"
+            "<b>/idee {texte}</b> — une idée en une phrase. Un agent Claude (Opus 5.5) lit le code et répond par une fiche.\n"
+            "  Boutons : 🔨 Construire · ✏️ Répondre · ✖️ Non\n\n"
+            "<b>Répondre</b> — le bouton, ou une réponse au message de l'usine : l'agent réécrit la fiche avec ta réponse.\n"
+            "  Après la construction, la même réponse demande une correction (🔧 Corriger) et refait l'aperçu.\n\n"
+            "<b>Aperçu</b> — https://idee-N.mini-on-ai-lettre.pages.dev, sans accès aux vraies données.\n"
+            "  ✅ Garder fusionne et pousse ; la mise en ligne reste ta commande habituelle.\n\n"
+            "<b>/idees</b> — les idées en cours, avec leurs boutons\n"
+            "<b>/preciser N {texte}</b> — répondre à l'idée N sans passer par Telegram « Répondre »"
         )
 
-    if group == "posts":
+    if group == "boutique":
         return (
-            "📣 <b>Reddit Posts — full detail</b>\n\n"
-            "<b>/post list</b> — subreddits grouped by product\n\n"
-            "<b>/post {sub}</b> — generate a post with product link\n"
-            "  Verified post-friendly: SideProject · indiehackers · buildinpublic\n"
-            "  Also: nocode · SaaS · somethingimade · shamelessplug · ChatGPTCoding\n\n"
-            "<b>/fix {sub} | {rule}</b>\n"
-            "  Regenerate from scratch, avoiding a specific rule violation\n"
-            "  <code>/fix SideProject | no self-promotion</code>\n\n"
-            "<b>/fix {sub} | {rule} | {title} | {body}</b>\n"
-            "  Revise a specific post you already wrote\n"
-            "  <code>/fix indiehackers | too salesy | My title | My body text</code>"
-        )
-
-    if group == "karma":
-        return (
-            "💬 <b>Reddit Karma — full detail</b>\n\n"
-            "<b>/karma</b> — scout 5 posts to comment on (all target subreddits)\n\n"
-            "<b>/karma {sub}</b> — scan one subreddit, lower threshold\n"
-            "  <code>/karma resumes</code> — good for karma, no product links allowed there\n\n"
-            "<b>/karma {url}</b> — draft comment for a specific post URL\n"
-            "  <code>/karma https://reddit.com/r/ClaudeAI/...</code>\n\n"
-            "<b>/draft r/Sub | Title | Body</b> — draft comment from pasted post text\n"
-            "  <code>/draft r/resumes | Help with ATS | I'm applying for...</code>"
-        )
-
-    if group == "twitter":
-        return (
-            "🐦 <b>Twitter — full detail</b>\n\n"
-            "<b>/tweet</b> — Draft a tweet for the latest un-tweeted product\n\n"
-            "<b>/tweet list</b> — Show all products not yet tweeted (numbered)\n\n"
-            "<b>/tweet 3</b> — Draft tweet for product #3 from the list\n\n"
-            "Draft is sent as tap-to-copy text — paste it into X manually.\n"
-            "  🔄 <b>Regenerate</b> — Claude writes a fresh angle (different hook)\n\n"
-            "Tweets always link to store.mini-on-ai.com, never Gumroad.\n"
-            "Hashtags are community-targeted by product category."
-        )
-
-    if group == "products":
-        return (
-            "📦 <b>Products — full detail</b>\n\n"
-            "<b>/missing list</b> — Paid products without a Gumroad URL\n"
-            "<b>/missing 3</b> — Full Gumroad instructions for product #3 (title, price, description, file)\n\n"
-            "<b>/seturl {id} {url}</b>\n"
-            "  Link a product to its Gumroad listing (fetches real price automatically)\n"
-            "  <code>/seturl prompts-my-pack-20260312 https://minionai.gumroad.com/l/abc</code>\n\n"
-            "<b>/setfree {id}</b> — mark product as free on the vitrine\n\n"
-            "<b>/list</b> — all subreddits and products at a glance\n\n"
-            "Use /products to see product IDs."
+            "🏭 <b>Boutique (en pause)</b>\n\n"
+            "<b>/status</b> — dernier run, nombre de produits, coûts\n"
+            "<b>/stats [jours]</b> — ventes et revenus Gumroad\n"
+            "<b>/tokens</b> — coûts API par modèle et étape\n"
+            "<b>/pause · /resume</b> — arrêter / relancer le démon"
         )
 
     if group == "trading" or group == "pea":
@@ -533,55 +484,29 @@ def cmd_help(group: str = "") -> str:
                 pass
         return "trading-routine handlers not loaded."
 
-    # Default — grouped overview
+    # Default — grouped overview (obsolete commands hidden on 2026-12-11; their code still answers)
     pea_block = (
-        "📈 <b>Trading PEA</b>\n"
+        "📈 <b>PEA</b>\n"
         "  /pea_status — état (valeur, allocation, coût agent)\n"
         "  /pea_positions · /pea_costs · /pea_journal\n"
-        "  /pea_bootstrap — ordres Jour 0\n"
-        "  /pea_done_jour0 · /pea_jour0_detail\n"
         "  /pea_update — mettre à jour le snapshot\n"
-        "  /pea_morning · /pea_midday · /pea_evening · /pea_weekly\n"
         "  /pea_proposals · /pea_approve · /pea_reject\n"
         "  /pea_help — aide complète\n\n"
     ) if pea_handlers is not None else ""
     return (
-        pea_block +
-        "🏭 <b>Factory</b>\n"
-        "  /run [seed] [category] — Generate a product\n"
-        "  /go · /skip — Approve or reject pending idea\n"
-        "  /pause · /resume — Start/stop the daemon\n"
-        "  /status · /products · /ideas — Info\n"
-        "  /stats [days] — Gumroad sales, revenue & referrers\n"
-        "  /tokens — API cost breakdown by model + stage\n\n"
-        "📣 <b>Reddit Posts</b>\n"
-        "  /post list — Subreddits per product\n"
-        "  /post {sub} — Draft a post  (e.g. /post SideProject)\n"
-        "  /fix {sub} | {rule} — Revise a rejected post\n\n"
-        "💬 <b>Reddit Karma</b>\n"
-        "  /karma — Scout 5 posts to comment on\n"
-        "  /karma {sub} — Scan one subreddit  (e.g. /karma resumes)\n"
-        "  /karma {url} — Draft comment for a post URL\n"
-        "  /draft r/Sub | Title | Body — Draft from pasted text\n\n"
-        "📦 <b>Products</b>\n"
-        "  /seturl {id} {url} — Link product to Gumroad\n"
-        "  /setfree {id} — Mark product as free\n"
-        "  /syncprices — Pull latest prices from Gumroad + rebuild vitrine\n"
-        "  /missing — Products without a Gumroad URL\n"
-        "  /list — All subreddits and products at a glance\n\n"
-        "🐦 <b>Twitter</b>\n"
-        "  /tweet — Draft tweet for latest un-tweeted product\n"
-        "  /tweet list — Products not yet tweeted (numbered)\n"
-        "  /tweet 3 — Draft tweet for product #3 from the list\n\n"
-        "📧 <b>Email</b>\n"
-        "  /blast — Draft + send an email to your subscriber list\n\n"
-        "✍️ <b>Blog</b>\n"
-        "  /blog — Auto-generate + publish an SEO blog post\n"
-        "  /blog \"topic\" — Blog post on a specific keyword\n\n"
-        "🗂 <b>Knowledge Vault</b>\n"
-        "  /vault_reindex — File inbox captures now (auto-runs daily at 7am)\n\n"
-        "Type /help {group} for more detail:\n"
-        "<code>factory · posts · karma · products · twitter · trading · vault</code>"
+        "🍼 <b>La lettre</b>\n"
+        "  /idee {texte} — une idée pour l'usine (fiche, aperçu, garder)\n"
+        "  /idees — les idées en cours\n"
+        "  /preciser N {texte} — répondre ou corriger l'idée N\n\n"
+        + pea_block +
+        "🏝️ <b>Vacances</b>\n"
+        "  /holidays — préparer un voyage\n\n"
+        "🗂 <b>Vault</b>\n"
+        "  /vault_reindex — classer les notes de l'inbox (auto chaque jour à 7 h)\n\n"
+        "🏭 <b>Boutique (en pause)</b>\n"
+        "  /status · /stats [jours] · /tokens\n"
+        "  /pause · /resume — le démon\n\n"
+        "Détail : /help {groupe} — <code>lettre · pea · vault · boutique</code>"
     )
 
 
@@ -1838,17 +1763,15 @@ def main():
     # Register the slash-command autocomplete menu (incl. /pea-* if loaded)
     try:
         cmds = [
-            {"command": "help",     "description": "Show command help"},
-            {"command": "status",   "description": "Factory status"},
-            {"command": "run",      "description": "Generate a product"},
-            {"command": "go",       "description": "Approve pending idea"},
-            {"command": "skip",     "description": "Reject pending idea"},
-            {"command": "stats",    "description": "Gumroad sales & revenue"},
-            {"command": "tweet",    "description": "Draft a tweet"},
-            {"command": "blog",     "description": "Generate a blog post"},
-            {"command": "blast",    "description": "Email blast"},
-            {"command": "tokens",        "description": "API cost breakdown"},
-            {"command": "vault_reindex", "description": "File vault inbox captures now"},
+            {"command": "help",          "description": "Aide"},
+            {"command": "idee",          "description": "Lettre : une idée pour l'usine"},
+            {"command": "idees",         "description": "Lettre : les idées en cours"},
+            {"command": "preciser",      "description": "Lettre : répondre ou corriger l'idée N"},
+            {"command": "holidays",      "description": "Vacances : préparer un voyage"},
+            {"command": "vault_reindex", "description": "Vault : classer l'inbox maintenant"},
+            {"command": "status",        "description": "Boutique : état"},
+            {"command": "stats",         "description": "Boutique : ventes Gumroad"},
+            {"command": "tokens",        "description": "Boutique : coûts API"},
         ]
         if pea_handlers is not None:
             cmds += [
